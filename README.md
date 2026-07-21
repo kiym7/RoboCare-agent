@@ -15,7 +15,7 @@
 
 项目不只关注“能够回答”，还覆盖会话隔离、请求级上下文、RAG 等入库、模型调用韧性、取消与断开处理、前后端可观测性以及自动化测试。
 
-## 目录
+## 📑 目录
 
 - [核心亮点](#核心亮点)
 - [主要功能](#主要功能)
@@ -30,7 +30,7 @@
 - [安全与隐私](#安全与隐私)
 - [后续规划](#后续规划)
 
-## 核心亮点
+## ✨ 核心亮点
 
 - **Agent 工具编排**：基于 LangGraph/ReAct 模式统一调度 RAG、实时天气、用户信息和使用报告工具。
 - **可验证的 RAG 链路**：使用 ChromaDB 持久化向量数据，通过稳定文档标识实现来源级替换和幂等入库。
@@ -41,7 +41,7 @@
 - **生命周期与依赖注入**：模型、Agent、RAG 和外部服务在 FastAPI lifespan 中初始化，启动状态可通过健康接口观察。
 - **工程化测试**：覆盖接口、SSE、会话记忆、工具、RAG 幂等性、重试、超时、取消、隐私和前端结构。
 
-## 主要功能
+## ⚙️ 主要功能
 
 | 功能 | 说明 |
 |---|---|
@@ -56,53 +56,21 @@
 | 运行数据 | 在右侧抽屉展示模型、工具、耗时、Token、步骤和重试次数 |
 | LLM 自动恢复 | 对连接超时、连接中断、HTTP 408/429/5xx 等瞬态故障有限重试 |
 
-## 功能展示
+## 📸 功能展示
 
-### 主页工作台与快捷入口
+<table>
+<tr>
+  <td align="center"><b>🏠 主页工作台与快捷入口</b><br><img src="assets/demo4.png" alt="主页工作台与快捷入口"></td>
+  <td align="center"><b>💬 独立新对话页面</b><br><img src="assets/demo3.png" alt="独立新对话页面"></td>
+  <td align="center"><b>🌤️ 实时天气与连续对话</b><br><img src="assets/demo1.png" alt="实时天气与连续对话"></td>
+</tr>
+<tr>
+  <td align="center"><b>📊 模型与工具调用可观测性</b><br><img src="assets/demo2.png" alt="模型、工具、耗时与 Token 可观测性"></td>
+  <td align="center"><b>📋 历史会话检索与使用报告</b><br><img src="assets/demo5.png" alt="历史会话检索与使用报告"></td>
+</tr>
+</table>
 
-![主页工作台与快捷入口](assets/demo4.png)
-
-### 独立新对话页面
-
-![独立新对话页面](assets/demo3.png)
-
-### 实时天气与连续对话
-
-![实时天气与连续对话](assets/demo1.png)
-
-### 模型与工具调用可观测性
-
-![模型、工具、耗时与 Token 可观测性](assets/demo2.png)
-
-### 历史会话检索与使用报告
-
-![历史会话检索与使用报告](assets/demo5.png)
-
-## 系统架构
-
-```mermaid
-flowchart LR
-    Browser["Web 前端"] -->|"POST /api/chat"| API["FastAPI SSE"]
-    API --> Context["请求级上下文"]
-    Context --> Agent["LangGraph Agent"]
-    Agent --> LLM["Qwen3-Max"]
-    Agent --> Tools["业务工具"]
-    Tools --> RAG["ChromaDB RAG"]
-    Tools --> Weather["高德天气 API"]
-    Agent --> Trace["耗时 / Token / 步骤 / 重试"]
-    API -->|"SSE 增量事件"| Browser
-    Browser --> History["localStorage 会话历史"]
-```
-
-请求处理流程：
-
-1. 前端根据当前会话构建受限的历史消息窗口。
-2. FastAPI 校验 `query`、`history` 和可选 `context`，生成请求 ID。
-3. Agent 根据问题选择模型回答或调用 RAG、天气、报告等工具。
-4. 后端仅通过 SSE 发送公开工具状态、可观测事件和最终回答。
-5. 前端增量渲染回答，并将完成内容保存到当前浏览器会话。
-
-## 技术栈
+## 🛠️ 技术栈
 
 | 层级 | 技术 | 用途 |
 |---|---|---|
@@ -117,7 +85,7 @@ flowchart LR
 
 完整版本以 [requirements.txt](requirements.txt) 为准。
 
-## 项目结构
+## 📁 项目结构
 
 ```text
 agent/          Agent、请求上下文、工具、中间件与韧性策略
@@ -142,7 +110,7 @@ server.py       FastAPI 应用、lifespan 与 SSE 编排
 - [RAG 向量存储](rag/vector_store.py)
 - [自动化测试](tests)
 
-## 快速开始
+## 🚀 快速开始
 
 ### 环境要求
 
@@ -218,7 +186,7 @@ python -B -m uvicorn server:app --host 0.0.0.0 --port 8502
 
 健康接口返回 `agent_ready: true` 表示模型、Agent 与依赖已完成初始化。
 
-## API 接口
+## 🔌 API 接口
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
@@ -263,7 +231,7 @@ SSE 中可能出现：
 - `error`：经过脱敏的公开错误提示。
 - `[DONE]`：本次响应结束。
 
-## 会话记忆与 LLM 韧性
+## 🧠 会话记忆与 LLM 韧性
 
 ### 会话记忆
 
@@ -282,7 +250,7 @@ SSE 中可能出现：
 - 用户取消、客户端断开和整体超时优先终止，不进入无界重试。
 - 后端日志只记录请求 ID、公开错误分类和重试信息，不记录提示词、历史消息或底层异常正文。
 
-## 测试
+## 🧪 测试
 
 ### Python
 
@@ -303,7 +271,7 @@ node --test tests/chat_history.test.js tests/sse_parser.test.js tests/stream_obs
 - 19 项 Node 测试。
 - 覆盖接口校验、工具调用、RAG 幂等入库、会话记忆、SSE 解析、模型可观测性、重试、超时、取消、客户端断开、前端结构和日志隐私。
 
-## 常见问题
+## ❓ 常见问题
 
 ### `/api/health` 返回 503 或 `agent_ready: false`
 
@@ -337,7 +305,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 先访问 `/api/health` 检查 Agent 是否就绪，再打开浏览器开发者工具确认 `/api/chat` 是否返回 SSE。若刚更新过静态资源，可刷新页面以重新加载脚本。
 
-## 安全与隐私
+## 🔒 安全与隐私
 
 - `.env` 和兼容路径 `API.txt` 已在 `.gitignore` 中忽略，但公开仓库前仍应人工复核提交内容。
 - `chroma_db/` 是本地向量数据目录，默认忽略；不要上传包含私有文档的向量库。
@@ -346,7 +314,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 - 客户端不能传入 `system` 或 `tool` 历史角色，防止覆盖系统指令或伪造工具消息。
 - 错误响应和日志不得包含 API Key、提示词、历史消息、工具参数或底层异常正文。
 
-## 后续规划
+## 🗺️ 后续规划
 
 - 增加备用模型和供应商级故障切换。
 - 增加可选的服务端持久化会话与用户权限体系。
