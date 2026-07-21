@@ -60,13 +60,13 @@
 
 <table>
 <tr>
-  <td align="center"><b>🏠 主页工作台与快捷入口</b><br><img src="assets/demo4.png" alt="主页工作台与快捷入口"></td>
-  <td align="center"><b>💬 独立新对话页面</b><br><img src="assets/demo3.png" alt="独立新对话页面"></td>
-  <td align="center"><b>🌤️ 实时天气与连续对话</b><br><img src="assets/demo1.png" alt="实时天气与连续对话"></td>
+  <td align="center"><b>主页工作台与快捷入口</b><br><img src="assets/demo4.png" alt="主页工作台与快捷入口" width="380"></td>
+  <td align="center"><b>独立新对话页面</b><br><img src="assets/demo3.png" alt="独立新对话页面" width="380"></td>
+  <td align="center"><b>实时天气与连续对话</b><br><img src="assets/demo1.png" alt="实时天气与连续对话" width="380"></td>
 </tr>
 <tr>
-  <td align="center"><b>📊 模型与工具调用可观测性</b><br><img src="assets/demo2.png" alt="模型、工具、耗时与 Token 可观测性"></td>
-  <td align="center"><b>📋 历史会话检索与使用报告</b><br><img src="assets/demo5.png" alt="历史会话检索与使用报告"></td>
+  <td align="center"><b>模型与工具调用可观测性</b><br><img src="assets/demo2.png" alt="模型、工具、耗时与 Token 可观测性" width="380"></td>
+  <td align="center"><b>历史会话检索与使用报告</b><br><img src="assets/demo5.png" alt="历史会话检索与使用报告" width="380"></td>
 </tr>
 </table>
 
@@ -88,27 +88,34 @@
 ## 📁 项目结构
 
 ```text
-agent/          Agent、请求上下文、工具、中间件与韧性策略
-config/         模型、Agent 与 RAG 配置
-data/           本地演示数据和知识文档
-model/          ChatTongyi 与 Embedding 工厂
-prompts/        系统提示词与 RAG 提示词
-rag/            文档加载、向量库、幂等入库和检索总结
-static/         杏桃奶油风格前端、SSE 解析与会话历史模块
-tests/          Python 和 Node 自动化测试
-utils/          环境配置、日志、路径和文件处理
-server.py       FastAPI 应用、lifespan 与 SSE 编排
+agent/               Agent 核心、请求上下文、工具、可观测性与韧性策略
+  ├── react_agent.py   ReAct Agent 实现（LangGraph 编排）
+  ├── context.py       请求级上下文与依赖注入
+  ├── observability.py 工具调用、耗时、Token、步骤与重试追踪
+  ├── resilience.py    LLM 调用韧性（重试、退避、中断保护）
+  └── tools/           工具定义与中间件
+      ├── agent_tools.py   用户信息、使用报告等演示工具
+      ├── amap_weather.py  高德天气 Web 服务 API 封装
+      └── middleware.py    工具调用中间件
+config/              模型、Agent、RAG 与 ChromaDB 配置（YAML）
+data/                 本地演示数据与知识文档（PDF/TXT/CSV）
+  └── external/        演示用户使用记录
+model/                ChatTongyi（Qwen）与 Embedding 模型工厂
+prompts/              系统提示词、RAG 摘要提示词与报告提示词
+rag/                  文档加载、ChromaDB 向量库、幂等入库与检索总结
+  ├── vector_store.py   向量存储与检索
+  └── rag_service.py    RAG 问答服务
+static/               前端界面、SSE 解析与会话历史
+  ├── index.html        对话主页面
+  ├── chat_history.js   多会话本地存储与检索
+  ├── sse_parser.js     SSE 增量解析
+  └── stream_observer.js 流式渲染与动画帧合并
+tests/                Python（pytest）与 Node（node:test）自动化测试
+utils/                环境配置、日志、路径与文件处理工具
+server.py             FastAPI 应用入口、lifespan 初始化与 SSE 编排
+.env.example          环境变量模板
+requirements.txt      Python 依赖清单
 ```
-
-常用入口：
-
-- [FastAPI 应用入口](server.py)
-- [环境变量模板](.env.example)
-- [前端主页面](static/index.html)
-- [Agent 实现](agent/react_agent.py)
-- [LLM 韧性策略](agent/resilience.py)
-- [RAG 向量存储](rag/vector_store.py)
-- [自动化测试](tests)
 
 ## 🚀 快速开始
 
