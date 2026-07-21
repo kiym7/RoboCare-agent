@@ -1,0 +1,9 @@
+API.txt
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.idea/
+logs/
+chroma_db/
+.superpowers/

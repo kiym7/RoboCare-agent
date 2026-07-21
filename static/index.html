@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="扫地机器人智护台，提供知识问答、故障诊断、保养建议和使用报告">
+    <title>扫地机器人智护台</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+    <script src="/static/sse_parser.js"></script>
+    <script src="/static/stream_observer.js"></script>
+    <script src="/static/chat_history.js?v=4"></script>
+    <style>
+        :root {
+            --page: #f3eee6;
+            --surface: #fffaf3;
+            --surface-strong: #ffffff;
+            --primary: #e98255;
+            --primary-hover: #d97045;
+            --primary-soft: #f8e4d8;
+            --success-bg: #e5efe7;
+            --success-text: #35624a;
+            --text: #3f3a34;
+            --muted: #85776c;
+            --border: #e5d9ca;
+            --assistant: #f1e8db;
+            --shadow: 0 18px 50px rgba(80, 58, 42, 0.11);
+            --font-sans: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+            --font-serif: "Noto Serif SC", "Songti SC", SimSun, serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        [hidden] { display: none !important; }
+
+        html, body { height: 100%; }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            overflow: hidden;
+            background: var(--page);
+            color: var(--text);
+            font-family: var(--font-sans);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, textarea { font: inherit; }
+
+        button { color: inherit; }
+
+        .app {
+            width: min(980px, 100%);
+            height: calc(100vh - 48px);
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--surface);
+            border: 1px solid rgba(190, 166, 144, 0.48);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .topbar {
+            min-height: 72px;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 250, 243, 0.96);
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            border-radius: 13px;
+            background: var(--primary);
+            color: white;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            box-shadow: 0 6px 14px rgba(217, 112, 69, 0.23);
+        }
+
+        .brand-copy { min-width: 0; }
+
+        .brand-name {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 760;
+            line-height: 1.25;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-tagline {
+            margin: 3px 0 0;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .status {
+            margin-left: 0;
+            padding: 7px 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            border-radius: 999px;
+            background: var(--success-bg);
+            color: var(--success-text);
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #69a97c;
+            box-shadow: 0 0 0 3px rgba(105, 169, 124, 0.12);
+        }
+
+        .top-actions {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-button {
+            min-height: 34px;
+            padding: 0 10px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 650;
+            cursor: pointer;
+            transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+        }
+
+        .nav-button:hover {
+            border-color: var(--border);
+            background: var(--surface-strong);
+            color: var(--text);
+        }
+
+        .nav-button[aria-current="page"] {
+            border-color: #e8c9b6;
+            background: var(--primary-soft);
+            color: #94492f;
+        }
+
+        .nav-button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .history-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            background: rgba(62, 49, 39, 0.24);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 180ms ease;
+        }
+
+        .history-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .history-drawer {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 40;
+            width: min(360px, 88vw);
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            box-shadow: 18px 0 50px rgba(67, 50, 38, 0.16);
+            transform: translateX(-102%);
+            transition: transform 200ms ease;
+        }
+
+        .history-drawer.is-open { transform: translateX(0); }
+
+        .drawer-header {
+            padding: 20px 18px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .drawer-title { margin: 0; font-size: 17px; }
+
+        .drawer-close {
+            width: 32px;
+            height: 32px;
+            margin-left: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface-strong);
+            cursor: pointer;
+        }
+
+        .history-search-wrap { padding: 14px 18px 10px; }
+
+        .history-search {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            outline: none;
+            background: var(--surface-strong);
+            color: var(--text);
+        }
+
+        .history-search:focus { border-color: #d8aa8d; }
+
+        .history-list {
+            min-height: 0;
+            flex: 1;
+            padding: 4px 10px 18px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            width: 100%;
+            margin: 4px 0;
+            padding: 11px 10px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 30px;
+            gap: 8px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            background: transparent;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .history-item:hover,
+        .history-item.is-active { background: var(--primary-soft); border-color: #efcdb9; }
+        .history-item-main { min-width: 0; }
+        .history-item-title { overflow: hidden; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+        .history-item-meta { margin-top: 5px; color: var(--muted); font-size: 10px; }
+        .history-delete { width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+        .history-delete:hover { background: #f5d8d0; color: #a63f33; }
+        .history-delete:disabled { opacity: 0.4; cursor: not-allowed; }
+        .history-empty { padding: 48px 20px; color: var(--muted); font-size: 12px; line-height: 1.7; text-align: center; }
+
+        .conversation {
+            min-height: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .messages {
+            min-height: 0;
+            flex: 1;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: #d9cabb transparent;
+        }
+
+        .messages-inner {
+            width: min(720px, calc(100% - 48px));
+            min-height: 100%;
+            margin: 0 auto;
+            padding: 42px 0 28px;
+        }
+
+        .welcome { padding: 8px 0 30px; }
+
+        .welcome.is-hidden { display: none; }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: var(--primary-hover);
+            font-size: 11px;
+            font-weight: 750;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .welcome h1 {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: clamp(28px, 4vw, 38px);
+            font-weight: 600;
+            line-height: 1.28;
+            letter-spacing: -0.04em;
+        }
+
+        .welcome-text {
+            max-width: 520px;
+            margin: 12px 0 24px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.75;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .quick-action {
+            min-height: 96px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.64);
+            cursor: pointer;
+            transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+        }
+
+        .quick-action:hover {
+            transform: translateY(-2px);
+            border-color: #dbb69f;
+            background: var(--surface-strong);
+        }
+
+        .quick-action:focus-visible,
+        .send-button:focus-visible,
+        textarea:focus-visible {
+            outline: 3px solid rgba(233, 130, 85, 0.22);
+            outline-offset: 2px;
+        }
+
+        .quick-icon {
+            width: 28px;
+            height: 28px;
+            margin-bottom: 10px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: var(--primary-soft);
+            color: #a65234;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .quick-title {
+            font-size: 12px;
+            font-weight: 720;
+        }
+
+        .quick-description {
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.45;
+        }
+
+        .home-recent {
+            margin-top: 28px;
+            padding-top: 22px;
+            border-top: 1px solid var(--border);
+        }
+
+        .home-recent-heading {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .home-recent-heading h2 {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 720;
+        }
+
+        .home-history-button {
+            padding: 5px 8px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--primary-hover);
+            font-size: 11px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        .home-history-button:hover { background: var(--primary-soft); }
+
+        .home-recent-list {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .home-recent-item {
+            min-width: 0;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            text-align: left;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.48);
+            cursor: pointer;
+        }
+
+        .home-recent-item:hover {
+            border-color: #dbb69f;
+            background: var(--surface-strong);
+        }
+
+        .home-recent-title {
+            overflow: hidden;
+            font-size: 11px;
+            font-weight: 680;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .home-recent-time,
+        .home-recent-empty {
+            margin: 0;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .home-recent-empty {
+            padding: 14px;
+            text-align: center;
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+        }
+
+        .new-conversation-empty {
+            min-height: calc(100vh - 270px);
+            padding: 48px 0;
+            display: grid;
+            align-content: center;
+            justify-items: center;
+            text-align: center;
+        }
+
+        .new-conversation-empty h1 {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: clamp(25px, 3.6vw, 34px);
+            font-weight: 600;
+            letter-spacing: -0.035em;
+        }
+
+        .new-conversation-text {
+            max-width: 460px;
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .message {
+            display: flex;
+            gap: 11px;
+            margin: 0 0 24px;
+            animation: message-in 180ms ease-out;
+        }
+
+        @keyframes message-in {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user { justify-content: flex-end; }
+
+        .assistant-mark {
+            width: 30px;
+            height: 30px;
+            flex: 0 0 auto;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .message-column {
+            max-width: min(620px, calc(100% - 42px));
+        }
+
+        .role-label {
+            margin: 0 0 6px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 650;
+        }
+
+        .message.user .message-column {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .message-content {
+            padding: 12px 14px;
+            border-radius: 15px 15px 15px 5px;
+            background: var(--assistant);
+            font-size: 13px;
+            line-height: 1.72;
+            overflow-wrap: anywhere;
+        }
+
+        .message.user .message-content {
+            border-radius: 15px 15px 5px 15px;
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .message-content.rendered p { margin: 0 0 10px; }
+        .message-content.rendered p:last-child { margin-bottom: 0; }
+        .message-content.rendered ul,
+        .message-content.rendered ol { margin: 8px 0; padding-left: 22px; }
+        .message-content.rendered li { margin: 4px 0; }
+        .message-content.rendered code {
+            padding: 2px 5px;
+            border-radius: 5px;
+            background: rgba(86, 67, 53, 0.09);
+            font-family: Consolas, monospace;
+            font-size: 0.92em;
+        }
+        .message-content.rendered pre {
+            padding: 12px;
+            overflow-x: auto;
+            border-radius: 10px;
+            background: #332f2b;
+            color: #fffaf3;
+        }
+        .message-content.rendered pre code { padding: 0; background: none; }
+        .message-content.rendered a { color: #9d4b30; }
+
+        .stream-notice {
+            margin: 8px 0 0;
+            padding: 7px 10px;
+            border: 1px solid #ead1c2;
+            border-radius: 9px;
+            background: var(--primary-soft);
+            color: #8c5b45;
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .thinking .message-content::after {
+            content: "";
+            width: 5px;
+            height: 5px;
+            margin-left: 7px;
+            display: inline-block;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 9px 0 #eeb093, 18px 0 #f4cbb7;
+            animation: pulse 1s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.35; }
+            50% { opacity: 1; }
+        }
+
+        .error .message-content {
+            background: #fae8e4;
+            color: #943f34;
+        }
+
+        .observability-button {
+            min-width: 88px;
+            min-height: 42px;
+            padding: 7px 10px;
+            position: fixed;
+            top: 50%;
+            right: 20px;
+            z-index: 25;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: rgba(255, 252, 247, 0.94);
+            box-shadow: 0 8px 24px rgba(80, 58, 42, 0.1);
+            color: var(--muted);
+            font-size: 10px;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+            transform: translateY(-50%);
+        }
+
+        .observability-button:hover,
+        .observability-button:focus-visible {
+            border-color: #d8aa8d;
+            color: var(--text);
+            outline: none;
+        }
+
+        .observability-dot {
+            width: 6px;
+            height: 6px;
+            flex: 0 0 auto;
+            border-radius: 50%;
+            background: #c6b8ab;
+        }
+
+        .observability-button.is-active .observability-dot { background: var(--primary); }
+
+        .observability-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(62, 49, 39, 0.22);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 180ms ease;
+        }
+
+        .observability-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .observability-drawer {
+            width: min(360px, 92vw);
+            position: fixed;
+            inset: 0 0 0 auto;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid var(--border);
+            background: var(--surface);
+            box-shadow: -18px 0 50px rgba(67, 50, 38, 0.16);
+            transform: translateX(102%);
+            transition: transform 200ms ease;
+        }
+
+        .observability-drawer.is-open { transform: translateX(0); }
+
+        .observability-steps {
+            min-height: 0;
+            flex: 1;
+            padding: 10px 18px;
+            overflow-y: auto;
+        }
+
+        .observability-step {
+            display: grid;
+            gap: 2px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(153, 125, 102, 0.1);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .observability-step:last-child { border-bottom: 0; }
+        .observability-kind { color: #a1735c; font-size: 8px; font-weight: 750; letter-spacing: 0.12em; }
+        .observability-name { color: var(--text); font-size: 12px; font-weight: 650; }
+        .observability-meta { color: var(--muted); font-size: 10px; }
+
+        .observability-summary {
+            margin: 0;
+            padding: 14px 18px 18px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .composer-area {
+            padding: 12px 24px 18px;
+            background: var(--surface);
+        }
+
+        .composer {
+            width: min(720px, 100%);
+            margin: 0 auto;
+            padding: 9px 9px 9px 15px;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--surface-strong);
+            box-shadow: 0 8px 24px rgba(80, 58, 42, 0.08);
+            transition: border-color 160ms ease, box-shadow 160ms ease;
+        }
+
+        .composer:focus-within {
+            border-color: #d8aa8d;
+            box-shadow: 0 9px 26px rgba(80, 58, 42, 0.11);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 36px;
+            max-height: 120px;
+            padding: 8px 0 5px;
+            resize: none;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--text);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        textarea::placeholder { color: #aa9d92; }
+        textarea:disabled { cursor: not-allowed; }
+
+        .send-button {
+            width: 38px;
+            height: 38px;
+            flex: 0 0 auto;
+            display: grid;
+            place-items: center;
+            border: 0;
+            border-radius: 12px;
+            background: var(--primary);
+            color: #fff;
+            cursor: pointer;
+            transition: background 160ms ease, transform 160ms ease;
+        }
+
+        .send-button:hover { background: var(--primary-hover); }
+        .send-button:active { transform: scale(0.96); }
+        .send-button:disabled { opacity: 0.45; cursor: not-allowed; }
+        .send-button.is-stop { background: var(--text); }
+
+        .send-icon, .stop-icon {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        .composer-hint {
+            margin: 8px auto 0;
+            color: #a79a8e;
+            font-size: 9px;
+            text-align: center;
+        }
+
+        @media (max-width: 720px) {
+            body { padding: 0; }
+            .app { width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
+            .topbar { min-height: 64px; padding: 0 16px; }
+            .brand-mark { width: 34px; height: 34px; border-radius: 11px; }
+            .status { padding: 6px 8px; }
+            .status { display: none; }
+            .brand-tagline { display: none; }
+            .brand-name { font-size: 13px; }
+            .nav-button { padding: 0 7px; }
+            .messages-inner { width: calc(100% - 32px); padding-top: 28px; }
+            .welcome { padding-top: 0; }
+            .welcome-text { margin-bottom: 18px; }
+            .quick-actions { grid-template-columns: 1fr; }
+            .quick-action { min-height: auto; display: grid; grid-template-columns: 28px 1fr; column-gap: 10px; }
+            .quick-icon { grid-row: 1 / 3; margin: 0; }
+            .home-recent-list { grid-template-columns: 1fr; }
+            .new-conversation-empty { min-height: calc(100vh - 240px); padding: 36px 16px; }
+            .composer-area { padding: 10px 12px 12px; }
+            .message-column { max-width: calc(100% - 38px); }
+            .observability-button { top: auto; right: 14px; bottom: 84px; transform: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <main class="app">
+        <header class="topbar">
+            <div class="brand-mark" aria-hidden="true">护</div>
+            <div class="brand-copy">
+                <p class="brand-name">扫地机器人智护台</p>
+                <p class="brand-tagline">知识问答 · 故障诊断 · 保养建议 · 使用报告</p>
+            </div>
+            <nav class="top-actions" aria-label="聊天导航">
+                <button class="nav-button" id="homeBtn" type="button" aria-current="page">主页</button>
+                <button class="nav-button" id="historyBtn" type="button">历史</button>
+                <button class="nav-button" id="newChatBtn" type="button">新对话</button>
+            </nav>
+            <div class="status" aria-label="服务在线">
+                <span class="status-dot"></span>
+                <span class="status-label">服务在线</span>
+            </div>
+        </header>
+
+        <section class="conversation" aria-label="对话">
+            <div class="messages" id="chatMessages" aria-live="polite">
+                <div class="messages-inner" id="messagesInner">
+                    <section class="welcome" id="welcome">
+                        <p class="eyebrow">ROBOT CARE SERVICE</p>
+                        <h1>今天想解决什么问题？</h1>
+                        <p class="welcome-text">从故障排查到日常保养，描述你看到的现象，我会陪你一步步处理。</p>
+                        <div class="quick-actions">
+                            <button class="quick-action" type="button" data-query="扫地机器人出现故障，帮我一步步排查">
+                                <span class="quick-icon">检</span>
+                                <span class="quick-title">故障排查</span>
+                                <span class="quick-description">根据现象定位常见问题</span>
+                            </button>
+                            <button class="quick-action" type="button" data-query="告诉我扫地机器人的日常保养方法">
+                                <span class="quick-icon">护</span>
+                                <span class="quick-title">日常保养</span>
+                                <span class="quick-description">滚刷、滤网和耗材建议</span>
+                            </button>
+                            <button class="quick-action" type="button" data-query="生成我的使用报告">
+                                <span class="quick-icon">报</span>
+                                <span class="quick-title">使用报告</span>
+                                <span class="quick-description">查看本地演示使用记录</span>
+                            </button>
+                        </div>
+                        <section class="home-recent" aria-labelledby="homeRecentTitle">
+                            <div class="home-recent-heading">
+                                <h2 id="homeRecentTitle">最近对话</h2>
+                                <button class="home-history-button" id="homeHistoryBtn" type="button">查看全部</button>
+                            </div>
+                            <div class="home-recent-list" id="homeRecentList"></div>
+                            <p class="home-recent-empty" id="homeRecentEmpty">还没有对话记录</p>
+                        </section>
+                    </section>
+                    <section class="new-conversation-empty" id="newConversationEmpty" hidden>
+                        <p class="eyebrow">NEW CONVERSATION</p>
+                        <h1>开始一段新对话</h1>
+                        <p class="new-conversation-text">描述正在遇到的问题，这段对话会单独保存，不会与其他聊天混在一起。</p>
+                    </section>
+                </div>
+            </div>
+
+            <footer class="composer-area" id="composerArea" hidden>
+                <div class="composer">
+                    <textarea id="userInput" rows="1" maxlength="2000" placeholder="描述一下遇到的问题…" aria-label="输入问题"></textarea>
+                    <button class="send-button" id="sendBtn" type="button" aria-label="发送">
+                        <svg class="send-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 10.5l1.4 1.4 5.1-5.1V21h2V6.8l5.1 5.1 1.4-1.4L12 3Z"/></svg>
+                    </button>
+                </div>
+                <p class="composer-hint">Enter 发送 · Shift + Enter 换行 · 回答仅供本地演示参考</p>
+            </footer>
+        </section>
+    </main>
+
+    <button class="observability-button" id="observabilityBtn" type="button" aria-label="查看运行数据" aria-expanded="false">
+        <span class="observability-dot" aria-hidden="true"></span>
+        <span id="observabilityButtonText">运行数据</span>
+    </button>
+    <div class="observability-backdrop" id="observabilityBackdrop" aria-hidden="true"></div>
+    <aside class="observability-drawer" id="observabilityDrawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="observabilityTitle">
+        <header class="drawer-header">
+            <h2 class="drawer-title" id="observabilityTitle">运行数据</h2>
+            <button class="drawer-close" id="observabilityCloseBtn" type="button" aria-label="关闭运行数据">×</button>
+        </header>
+        <div class="observability-steps" id="observabilitySteps"></div>
+        <p class="observability-summary" id="observabilitySummary">暂无数据</p>
+    </aside>
+
+    <div class="history-backdrop" id="historyBackdrop" aria-hidden="true"></div>
+    <aside class="history-drawer" id="historyDrawer" aria-hidden="true" aria-label="聊天历史">
+        <header class="drawer-header">
+            <h2 class="drawer-title">聊天记录</h2>
+            <button class="drawer-close" id="historyCloseBtn" type="button" aria-label="关闭历史记录">×</button>
+        </header>
+        <div class="history-search-wrap">
+            <input class="history-search" id="historySearch" type="search" placeholder="搜索标题或聊天内容" autocomplete="off">
+        </div>
+        <div class="history-list" id="historyList"></div>
+    </aside>
+
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const messagesInner = document.getElementById('messagesInner');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const welcome = document.getElementById('welcome');
+        const homeRecentList = document.getElementById('homeRecentList');
+        const homeRecentEmpty = document.getElementById('homeRecentEmpty');
+        const homeHistoryBtn = document.getElementById('homeHistoryBtn');
+        const newConversationEmpty = document.getElementById('newConversationEmpty');
+        const composerArea = document.getElementById('composerArea');
+        const homeBtn = document.getElementById('homeBtn');
+        const historyBtn = document.getElementById('historyBtn');
+        const newChatBtn = document.getElementById('newChatBtn');
+        const historyDrawer = document.getElementById('historyDrawer');
+        const historyBackdrop = document.getElementById('historyBackdrop');
+        const historyCloseBtn = document.getElementById('historyCloseBtn');
+        const historySearch = document.getElementById('historySearch');
+        const historyList = document.getElementById('historyList');
+        const observabilityBtn = document.getElementById('observabilityBtn');
+        const observabilityButtonText = document.getElementById('observabilityButtonText');
+        const observabilityBackdrop = document.getElementById('observabilityBackdrop');
+        const observabilityDrawer = document.getElementById('observabilityDrawer');
+        const observabilityCloseBtn = document.getElementById('observabilityCloseBtn');
+        const observabilitySteps = document.getElementById('observabilitySteps');
+        const observabilitySummary = document.getElementById('observabilitySummary');
+        let isStreaming = false;
+        let activeController = null;
+        let currentTraceState = null;
+        let historyState = ChatHistory.loadState(window.localStorage);
+        let currentConversationId = historyState.activeConversationId;
+        let viewState = 'home';
+
+        const sendIcon = '<svg class="send-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 10.5l1.4 1.4 5.1-5.1V21h2V6.8l5.1 5.1 1.4-1.4L12 3Z"/></svg>';
+        const stopIcon = '<svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg>';
+
+        function persistHistoryState() {
+            ChatHistory.saveState(window.localStorage, historyState);
+        }
+
+        function activeConversation() {
+            return currentConversationId
+                ? ChatHistory.getConversation(historyState, currentConversationId)
+                : null;
+        }
+
+        function ensureActiveConversation() {
+            let conversation = activeConversation();
+            if (!conversation) {
+                conversation = ChatHistory.createConversation(historyState);
+                currentConversationId = conversation.id;
+                persistHistoryState();
+            }
+            return conversation;
+        }
+
+        function persistUserMessage(content) {
+            const conversation = ensureActiveConversation();
+            ChatHistory.appendMessage(historyState, conversation.id, 'user', content);
+            persistHistoryState();
+            renderHistoryList();
+        }
+
+        function persistAssistantMessage(content) {
+            if (!content || !activeConversation()) return;
+            ChatHistory.appendMessage(
+                historyState,
+                currentConversationId,
+                'assistant',
+                content,
+            );
+            persistHistoryState();
+            renderHistoryList();
+        }
+
+        function clearRenderedMessages() {
+            messagesInner.querySelectorAll('.message').forEach(message => message.remove());
+        }
+
+        function setViewState(nextState) {
+            viewState = nextState;
+            const isHome = nextState === 'home';
+            const isNew = nextState === 'new';
+            welcome.classList.toggle('is-hidden', !isHome);
+            newConversationEmpty.hidden = !isNew;
+            composerArea.hidden = isHome;
+            if (isHome) homeBtn.setAttribute('aria-current', 'page');
+            else homeBtn.removeAttribute('aria-current');
+            if (isNew) newChatBtn.setAttribute('aria-current', 'page');
+            else newChatBtn.removeAttribute('aria-current');
+        }
+
+        function renderMarkdownContent(element, content) {
+            if (window.marked && window.DOMPurify) {
+                element.innerHTML = DOMPurify.sanitize(marked.parse(content));
+                element.classList.add('rendered');
+            } else {
+                element.textContent = content;
+            }
+        }
+
+        function closeHistory() {
+            historyDrawer.classList.remove('is-open');
+            historyBackdrop.classList.remove('is-open');
+            historyDrawer.setAttribute('aria-hidden', 'true');
+            historyBackdrop.setAttribute('aria-hidden', 'true');
+        }
+
+        function openHistory() {
+            if (isStreaming) return;
+            renderHistoryList();
+            historyDrawer.classList.add('is-open');
+            historyBackdrop.classList.add('is-open');
+            historyDrawer.setAttribute('aria-hidden', 'false');
+            historyBackdrop.setAttribute('aria-hidden', 'false');
+            historySearch.focus();
+        }
+
+        function formatHistoryTime(value) {
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '';
+            return new Intl.DateTimeFormat('zh-CN', {
+                month: 'numeric',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+            }).format(date);
+        }
+
+        function renderHistoryList() {
+            const conversations = ChatHistory.searchConversations(
+                historyState,
+                historySearch.value,
+            );
+            historyList.replaceChildren();
+            if (!conversations.length) {
+                const empty = document.createElement('div');
+                empty.className = 'history-empty';
+                empty.textContent = historySearch.value.trim()
+                    ? '没有找到匹配的聊天记录'
+                    : '还没有聊天记录，开始一次对话后会自动保存';
+                historyList.appendChild(empty);
+                return;
+            }
+
+            for (const conversation of conversations) {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                if (conversation.id === currentConversationId) item.classList.add('is-active');
+                item.setAttribute('role', 'button');
+                item.tabIndex = 0;
+
+                const main = document.createElement('div');
+                main.className = 'history-item-main';
+                const title = document.createElement('div');
+                title.className = 'history-item-title';
+                title.textContent = conversation.title;
+                const meta = document.createElement('div');
+                meta.className = 'history-item-meta';
+                meta.textContent = `${formatHistoryTime(conversation.updatedAt)} · ${conversation.messages.length} 条消息`;
+                main.append(title, meta);
+
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'history-delete';
+                remove.textContent = '×';
+                remove.title = '删除这条记录';
+                remove.disabled = isStreaming;
+                remove.addEventListener('click', event => {
+                    event.stopPropagation();
+                    if (isStreaming) return;
+                    const deletingActive = conversation.id === currentConversationId;
+                    ChatHistory.deleteConversation(historyState, conversation.id);
+                    if (deletingActive) {
+                        currentConversationId = null;
+                        showHome();
+                    }
+                    persistHistoryState();
+                    renderHistoryList();
+                });
+
+                item.append(main, remove);
+                item.addEventListener('click', () => restoreConversation(conversation.id));
+                item.addEventListener('keydown', event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        restoreConversation(conversation.id);
+                    }
+                });
+                historyList.appendChild(item);
+            }
+        }
+
+        function renderHomeRecentConversations() {
+            const conversations = ChatHistory.recentConversations(historyState, 3);
+            homeRecentList.replaceChildren();
+            homeRecentEmpty.hidden = conversations.length > 0;
+            for (const conversation of conversations) {
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'home-recent-item';
+                item.addEventListener('click', () => restoreConversation(conversation.id));
+
+                const title = document.createElement('span');
+                title.className = 'home-recent-title';
+                title.textContent = conversation.title;
+                const time = document.createElement('span');
+                time.className = 'home-recent-time';
+                time.textContent = formatHistoryTime(conversation.updatedAt);
+                item.append(title, time);
+                homeRecentList.appendChild(item);
+            }
+        }
+
+        function restoreConversation(conversationId) {
+            if (isStreaming) return;
+            const conversation = ChatHistory.getConversation(historyState, conversationId);
+            if (!conversation) return;
+            clearRenderedMessages();
+            currentConversationId = conversation.id;
+            ChatHistory.setActiveConversation(historyState, conversation.id);
+            persistHistoryState();
+            setViewState('conversation');
+            for (const message of conversation.messages) {
+                createMessage(message.role, message.content, message.role === 'assistant');
+            }
+            closeHistory();
+            userInput.focus();
+        }
+
+        function showHome() {
+            if (isStreaming) return;
+            currentConversationId = null;
+            ChatHistory.setActiveConversation(historyState, null);
+            persistHistoryState();
+            clearRenderedMessages();
+            setViewState('home');
+            renderHomeRecentConversations();
+            closeHistory();
+        }
+
+        function startNewConversation() {
+            if (isStreaming) return;
+            currentConversationId = null;
+            ChatHistory.setActiveConversation(historyState, null);
+            persistHistoryState();
+            clearRenderedMessages();
+            setViewState('new');
+            closeHistory();
+            closeObservability(false);
+            userInput.value = '';
+            autoResize();
+            userInput.focus();
+        }
+
+        function setNavigationDisabled(disabled) {
+            [homeBtn, historyBtn, newChatBtn].forEach(button => {
+                button.disabled = disabled;
+            });
+        }
+
+        function autoResize() {
+            userInput.style.height = 'auto';
+            userInput.style.height = Math.min(userInput.scrollHeight, 120) + 'px';
+        }
+
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideWelcome() {
+            welcome.classList.add('is-hidden');
+            newConversationEmpty.hidden = true;
+        }
+
+        function createMessage(role, content = '', renderMarkdown = false) {
+            hideWelcome();
+            const wrapper = document.createElement('article');
+            wrapper.className = `message ${role}`;
+
+            if (role === 'assistant') {
+                const mark = document.createElement('div');
+                mark.className = 'assistant-mark';
+                mark.textContent = '护';
+                wrapper.appendChild(mark);
+            }
+
+            const column = document.createElement('div');
+            column.className = 'message-column';
+            const body = document.createElement('div');
+            body.className = 'message-content';
+            if (renderMarkdown && role === 'assistant') {
+                renderMarkdownContent(body, content);
+            } else {
+                body.textContent = content;
+            }
+            if (role === 'assistant') {
+                const label = document.createElement('p');
+                label.className = 'role-label';
+                label.textContent = '智护台';
+                column.appendChild(label);
+            }
+            column.appendChild(body);
+            wrapper.appendChild(column);
+            messagesInner.appendChild(wrapper);
+            scrollToBottom();
+            return wrapper;
+        }
+
+        function addAssistantPlaceholder() {
+            const message = createMessage('assistant', '正在整理');
+            message.id = 'currentAssistant';
+            message.classList.add('thinking');
+            return message;
+        }
+
+        function openObservability() {
+            closeHistory();
+            observabilityDrawer.classList.add('is-open');
+            observabilityBackdrop.classList.add('is-open');
+            observabilityDrawer.setAttribute('aria-hidden', 'false');
+            observabilityBackdrop.setAttribute('aria-hidden', 'false');
+            observabilityBtn.setAttribute('aria-expanded', 'true');
+            observabilityCloseBtn.focus();
+        }
+
+        function closeObservability(restoreFocus = false) {
+            observabilityDrawer.classList.remove('is-open');
+            observabilityBackdrop.classList.remove('is-open');
+            observabilityDrawer.setAttribute('aria-hidden', 'true');
+            observabilityBackdrop.setAttribute('aria-hidden', 'true');
+            observabilityBtn.setAttribute('aria-expanded', 'false');
+            if (restoreFocus) observabilityBtn.focus();
+        }
+
+        function renderObservability(state) {
+            observabilitySteps.replaceChildren();
+
+            for (const step of state.orderedSteps()) {
+                const item = document.createElement('div');
+                item.className = 'observability-step';
+                const kind = document.createElement('span');
+                kind.className = 'observability-kind';
+                kind.textContent = step.kind === 'tool' ? 'TOOL' : 'LLM';
+                const name = document.createElement('strong');
+                name.className = 'observability-name';
+                name.textContent = step.name || '--';
+                const meta = document.createElement('span');
+                meta.className = 'observability-meta';
+                if (Number.isInteger(step.duration_ms)) {
+                    meta.textContent = `${step.duration_ms}ms · ${step.tokens ?? '--'}t`;
+                } else {
+                    meta.textContent = step.status === 'cancelled' ? '已取消' : '处理中';
+                }
+                item.append(kind, name, meta);
+                observabilitySteps.appendChild(item);
+            }
+
+            if (state.summary) {
+                const { duration_ms: duration, tokens, steps, retries } = state.summary;
+                const recovery = Number.isInteger(retries) && retries > 0
+                    ? ` · 自动恢复 ${retries} 次`
+                    : '';
+                observabilitySummary.textContent = Number.isInteger(duration)
+                    ? `总耗时 ${duration}ms · ${tokens ?? '--'} tokens · ${steps} 步${recovery}`
+                    : `已停止 · ${tokens ?? '--'} tokens · ${steps} 步${recovery}`;
+                observabilityButtonText.textContent = Number.isInteger(duration)
+                    ? `${(duration / 1000).toFixed(1)}s · ${tokens ?? '--'}t`
+                    : `已停止 · ${steps} 步`;
+                observabilityBtn.classList.remove('is-active');
+            } else {
+                observabilitySummary.textContent = state.steps.size
+                    ? `处理中 · ${state.steps.size} 步`
+                    : '正在等待后端数据';
+                observabilityButtonText.textContent = '处理中';
+                observabilityBtn.classList.add('is-active');
+            }
+        }
+
+        function updateAssistantContent(content, isDone = false) {
+            const message = document.getElementById('currentAssistant');
+            if (!message) return;
+            const body = message.querySelector('.message-content');
+            message.classList.remove('thinking');
+
+            if (isDone) {
+                renderMarkdownContent(body, content);
+                message.removeAttribute('id');
+                persistAssistantMessage(content);
+            } else {
+                body.textContent = content;
+                message.classList.add('thinking');
+            }
+            scrollToBottom();
+        }
+
+        function finalizePartialAssistant(content, noticeText) {
+            const message = document.getElementById('currentAssistant');
+            if (!message) return;
+            const body = message.querySelector('.message-content');
+            renderMarkdownContent(body, content);
+            message.classList.remove('thinking');
+            message.classList.add('partial');
+            message.removeAttribute('id');
+            persistAssistantMessage(content);
+
+            const notice = document.createElement('p');
+            notice.className = 'stream-notice';
+            notice.textContent = noticeText;
+            message.querySelector('.message-column').appendChild(notice);
+            scrollToBottom();
+        }
+
+        function setAssistantError(messageText) {
+            const message = document.getElementById('currentAssistant');
+            if (!message) return;
+            message.classList.remove('thinking');
+            message.classList.add('error');
+            message.querySelector('.message-content').textContent = messageText;
+            message.removeAttribute('id');
+            persistAssistantMessage(messageText);
+            scrollToBottom();
+        }
+
+        function setStreamingState(streaming) {
+            isStreaming = streaming;
+            userInput.disabled = streaming;
+            sendBtn.classList.toggle('is-stop', streaming);
+            sendBtn.innerHTML = streaming ? stopIcon : sendIcon;
+            sendBtn.setAttribute('aria-label', streaming ? '停止生成' : '发送');
+            setNavigationDisabled(streaming);
+            renderHistoryList();
+            if (!streaming) userInput.focus();
+        }
+
+        function stopStreaming() {
+            if (activeController) activeController.abort();
+        }
+
+        async function sendMessage(presetQuery = '') {
+            if (isStreaming) {
+                stopStreaming();
+                return;
+            }
+
+            const query = (presetQuery || userInput.value).trim();
+            if (!query) return;
+
+            closeHistory();
+            const conversation = ensureActiveConversation();
+            const history = ChatHistory.buildMemoryWindow(conversation.messages);
+            createMessage('user', query);
+            persistUserMessage(query);
+            setViewState('conversation');
+            userInput.value = '';
+            autoResize();
+            addAssistantPlaceholder();
+            setStreamingState(true);
+
+            let streamFinished = false;
+            let streamErrorMessage = '';
+            let streamErrorPartial = false;
+            currentTraceState = new TraceViewState();
+            renderObservability(currentTraceState);
+            const textBuffer = new FrameTextBuffer(
+                text => updateAssistantContent(text, false),
+                callback => requestAnimationFrame(callback),
+            );
+            activeController = new AbortController();
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, history }),
+                    signal: activeController.signal,
+                });
+
+                if (!response.ok) throw new Error(`请求失败（${response.status}）`);
+                if (!response.body) throw new Error('浏览器不支持流式响应');
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder('utf-8');
+                const parser = new SseParser();
+
+                while (!streamFinished) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    const events = parser.push(decoder.decode(value, { stream: true }));
+
+                    for (const dataText of events) {
+                        if (dataText === '[DONE]') {
+                            streamFinished = true;
+                            break;
+                        }
+
+                        const data = JSON.parse(dataText);
+                        if (data.error) {
+                            streamErrorMessage = data.error;
+                            streamErrorPartial = data.partial === true;
+                            continue;
+                        }
+                        if (data.type === 'trace') {
+                            currentTraceState.apply(data);
+                            renderObservability(currentTraceState);
+                            continue;
+                        }
+                        if (data.content) {
+                            textBuffer.append(data.content);
+                        }
+                    }
+                }
+
+                const assistantContent = textBuffer.finish();
+                if (streamErrorPartial && assistantContent) {
+                    finalizePartialAssistant(assistantContent, streamErrorMessage);
+                    return;
+                }
+                if (streamErrorMessage) throw new Error(streamErrorMessage);
+                updateAssistantContent(assistantContent || '暂时没有可显示的内容。', true);
+            } catch (error) {
+                const assistantContent = textBuffer.finish();
+                if (error.name === 'AbortError') {
+                    currentTraceState.cancel();
+                    renderObservability(currentTraceState);
+                    updateAssistantContent(assistantContent || '已停止生成。', true);
+                } else {
+                    setAssistantError(error.message || '服务暂时无法处理，请稍后再试。');
+                }
+            } finally {
+                activeController = null;
+                setStreamingState(false);
+            }
+        }
+
+        userInput.addEventListener('input', autoResize);
+        userInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        });
+        sendBtn.addEventListener('click', () => sendMessage());
+        homeBtn.addEventListener('click', showHome);
+        historyBtn.addEventListener('click', openHistory);
+        newChatBtn.addEventListener('click', startNewConversation);
+        homeHistoryBtn.addEventListener('click', openHistory);
+        historyCloseBtn.addEventListener('click', closeHistory);
+        historyBackdrop.addEventListener('click', closeHistory);
+        historySearch.addEventListener('input', renderHistoryList);
+        observabilityBtn.addEventListener('click', openObservability);
+        observabilityCloseBtn.addEventListener('click', () => closeObservability(true));
+        observabilityBackdrop.addEventListener('click', () => closeObservability(false));
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                closeHistory();
+                closeObservability(true);
+            }
+        });
+        document.querySelectorAll('.quick-action').forEach(button => {
+            button.addEventListener('click', () => {
+                startNewConversation();
+                sendMessage(button.dataset.query);
+            });
+        });
+        if (currentConversationId && activeConversation()?.messages.length) {
+            restoreConversation(currentConversationId);
+        } else {
+            showHome();
+        }
+        renderHistoryList();
+    </script>
+</body>
+</html>
