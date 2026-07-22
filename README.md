@@ -314,4 +314,4 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 - 增加 CI 流水线、覆盖率报告和自动化依赖检查。
 ---
 
-本项目用于展示 Agent、RAG、流式交互、会话记忆、可观测性与 LLM 工程韧性的完整实现。回答内容仅供本地演示和一般维护参考，涉及设备拆机、电气故障或安全风险时请以设备厂商说明为准。
+本项目用于展示 Agent、RAG、流式交互、会话记忆、可观测性与 LLM 工程韧性的完整实现。
