@@ -12,7 +12,6 @@
 ![Tests](https://img.shields.io/badge/tests-pytest%20%2B%20node-success)
 
 扫地机器人智护台是一个本地运行的全栈 Agent 项目。它以 Qwen3-Max 为推理模型，通过 LangGraph 编排知识检索、实时天气、用户上下文和使用报告等工具，并使用 FastAPI SSE 将回答增量推送到 Web 界面。
-
 项目不只关注“能够回答”，还覆盖会话隔离、请求级上下文、RAG 等入库、模型调用韧性、取消与断开处理、前后端可观测性以及自动化测试。
 
 ## ✨ 核心亮点
