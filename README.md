@@ -258,7 +258,7 @@ node --test tests/chat_history.test.js tests/sse_parser.test.js tests/stream_obs
 
 当前本地基线包含：
 
-- 118 项 Python 测试。
+- 103 项 Python 测试。
 - 19 项 Node 测试。
 - 覆盖接口校验、工具调用、RAG 幂等入库、会话记忆、SSE 解析、模型可观测性、重试、超时、取消、客户端断开、前端结构和日志隐私。
 
