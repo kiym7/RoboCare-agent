@@ -1,0 +1,60 @@
+{"id": "q001", "question": "过门槛的时候水箱会洒水出来，平时拖地倒没事，怎么回事？", "type": "故障", "gold_items": ["fault-160"], "gold_points": ["检查水箱是否倾斜", "密封圈破损需更换", "调小出水量"], "answerable": true}
+{"id": "q002", "question": "底下那个滚刷不转了，吸尘倒是还有声音，先查什么？", "type": "故障", "gold_items": ["fault-008"], "gold_points": ["主刷可能被异物卡死", "清理杂物后重新安装主刷", "仍不转联系售后检测电机"], "answerable": true}
+{"id": "q003", "question": "拖地模式开了，地面却一点水都没有，是哪里堵了？", "type": "故障", "gold_items": ["fault-016"], "gold_points": ["确认水箱有水", "出水量不要调在最低档", "用牙签疏通出水管"], "answerable": true}
+{"id": "q004", "question": "它差点从楼梯口掉下去，防跌落好像失灵了，怎么办？", "type": "故障", "gold_items": ["fault-020"], "gold_points": ["擦拭底部防跌落传感器", "在平整地面测试", "传感器损坏联系售后更换"], "answerable": true}
+{"id": "q005", "question": "家里门槛有点高，它每次到那儿就过不去，有办法吗？", "type": "故障", "gold_items": ["fault-026"], "gold_points": ["清理门槛处杂物", "确认门槛未超过越障能力", "手动辅助跨越一次让它记住位置"], "answerable": true}
+{"id": "q006", "question": "最近工作时动静特别大，吵得不行，可能是什么原因？", "type": "故障", "gold_items": ["fault-031"], "gold_points": ["检查主刷边刷缠绕物", "轮组卡顿需清理润滑", "电机异响联系售后"], "answerable": true}
+{"id": "q007", "question": "充电的时候触点那儿冒火花，吓人，还能继续充吗？", "type": "故障", "gold_items": ["fault-046"], "gold_points": ["立即停止充电排查", "擦拭充电触点灰尘氧化", "更换电源适配器"], "answerable": true}
+{"id": "q008", "question": "屏幕提示电池有问题就罢工了，该怎么处理？", "type": "故障", "gold_items": ["fault-062"], "gold_points": ["检查电池鼓包漏液", "重新插拔电池排线", "必要时更换电池"], "answerable": true}
+{"id": "q009", "question": "它被地上的充电线缠住出不来了，怎么预防？", "type": "故障", "gold_items": ["fault-079"], "gold_points": ["清理地面散落电线", "开启防缠绕功能", "手动辅助脱离"], "answerable": true}
+{"id": "q010", "question": "连上网没多久就掉线，反反复复，是信号问题吗？", "type": "故障", "gold_items": ["fault-087"], "gold_points": ["WiFi信号弱或离路由器远", "移至路由器附近", "避开信号干扰源"], "answerable": true}
+{"id": "q011", "question": "干活干到一半闻到一股烧焦味，要紧吗？", "type": "故障", "gold_items": ["fault-104"], "gold_points": ["立即关机断开电源", "可能电机过载或电线短路", "联系售后全面检测"], "answerable": true}
+{"id": "q012", "question": "电量刚才还有八成，一转眼只剩两成，显示是不是坏了？", "type": "故障", "gold_items": ["fault-121"], "gold_points": ["电池老化或检测模块故障", "更换电池", "联系售后校准检测模块"], "answerable": true}
+{"id": "q013", "question": "想把滚刷拆下来清理，结果卡得死死的拆不动，怎么办？", "type": "故障", "gold_items": ["fault-141"], "gold_points": ["清理卡住的杂物", "卡扣断裂需更换", "滴润滑油后尝试拆卸"], "answerable": true}
+{"id": "q014", "question": "充电时发现电池鼓起来了，还能用吗？", "type": "故障", "gold_items": ["fault-165"], "gold_points": ["立即停止充电", "更换原装电池", "同时更换适配器"], "answerable": true}
+{"id": "q015", "question": "地还没扫完它自己就跑回去充电了，为什么？", "type": "故障", "gold_items": ["fault-196"], "gold_points": ["可能电量不足", "检查自动回充设置", "排查故障提示"], "answerable": true}
+{"id": "q016", "question": "充电的金属触点要经常擦吗，怎么擦才对？", "type": "保养", "gold_items": ["maint-c1-005"], "gold_points": ["每天清洁充电触点", "用干布擦拭机身和充电座触点", "避免氧化接触不良"], "answerable": true}
+{"id": "q017", "question": "万向轮需要上油吗，多久上一次、上多少？", "type": "保养", "gold_items": ["maint-c1-015"], "gold_points": ["每月上油一次", "转轴滴1-2滴专用润滑油", "切勿滴多防止粘灰"], "answerable": true}
+{"id": "q018", "question": "主刷上缠满头发，每次扫完都要处理吗？", "type": "保养", "gold_items": ["maint-c2-001"], "gold_points": ["每次清扫后立即清理", "用剪刀剪断缠绕物", "切勿强行拉扯"], "answerable": true}
+{"id": "q019", "question": "水箱用久了里面全是水垢，怎么清洗？", "type": "保养", "gold_items": ["maint-c3-005"], "gold_points": ["柠檬酸溶液1:50稀释", "浸泡10分钟", "清水冲洗后晾干"], "answerable": true}
+{"id": "q020", "question": "HEPA滤网平时怎么打理，多久换新的？", "type": "保养", "gold_items": ["maint-c4-001"], "gold_points": ["每周软毛刷轻刷", "每1-2个月清水冲洗不可揉搓", "3-6个月更换"], "answerable": true}
+{"id": "q021", "question": "集尘袋一般多久换一次，装多满就该换？", "type": "保养", "gold_items": ["maint-c4-007"], "gold_points": ["普通家庭1-2个月更换", "宠物家庭半个月到1个月", "集尘量达80%及时更换"], "answerable": true}
+{"id": "q022", "question": "家里养猫，机器人保养上有什么要特别注意的？", "type": "保养", "gold_items": ["maint-c5-006"], "gold_points": ["每次清扫后清理主刷尘盒拖布", "每周除味消毒", "耗材更换周期缩短50%"], "answerable": true}
+{"id": "q023", "question": "出差两个月不用，机器人放着会不会把电池放坏？", "type": "保养", "gold_items": ["maint-c6-011"], "gold_points": ["每1-2个月补电一次", "电量充至80%-90%", "避免亏电损坏电池"], "answerable": true}
+{"id": "q024", "question": "拖布拖完直接装着放行不行，会不会发霉？", "type": "保养", "gold_items": ["maint-c3-001"], "gold_points": ["拖完立即拆卸冲洗", "拧干后通风处晾干", "避免发霉"], "answerable": true}
+{"id": "q025", "question": "电池用了几年就该换了，什么情况必须换？", "type": "保养", "gold_items": ["maint-c4-012"], "gold_points": ["正常2-3年更换", "续航衰减至50%以下更换", "充不进电或鼓包立即更换原装电池"], "answerable": true}
+{"id": "q026", "question": "床底高度只有8厘米，想让它钻进去扫，机身选多高？", "type": "选购", "gold_items": ["buy-011"], "gold_points": ["床底高度≤8cm", "选机身高度≤7.5cm机型"], "answerable": true}
+{"id": "q027", "question": "家里有地毯，吸力至少选多大才够用？", "type": "选购", "gold_items": ["buy-002"], "gold_points": ["家用建议≥3000Pa", "地毯场景需≥4000Pa", "吸力可调节更好"], "answerable": true}
+{"id": "q028", "question": "放卧室用怕吵，噪音控制在多少以内合适？", "type": "选购", "gold_items": ["buy-018"], "gold_points": ["工作噪音≤55dB适合卧室", "地毯模式噪音会升高", "优先降噪电机"], "answerable": true}
+{"id": "q029", "question": "130平的房子，续航要选多长的？", "type": "选购", "gold_items": ["buy-005"], "gold_points": ["大户型≥120㎡建议≥120分钟", "支持断点续扫更实用"], "answerable": true}
+{"id": "q030", "question": "家里杂物多、还有宠物，避障选哪种靠谱？", "type": "选购", "gold_items": ["buy-004"], "gold_points": ["3D结构光优于红外", "能避开细小杂物", "带宠物家庭优先"], "answerable": true}
+{"id": "q031", "question": "家里有人对灰尘过敏，滤网等级选多少？", "type": "选购", "gold_items": ["buy-013"], "gold_points": ["HEPA等级≥H13", "可过滤细小灰尘和过敏原", "注意滤网是否可水洗"], "answerable": true}
+{"id": "q032", "question": "门槛大概2厘米高，越障能力要选多大的？", "type": "选购", "gold_items": ["buy-012"], "gold_points": ["门槛≤2cm选越障≥2cm机型", "地毯场景强化驱动轮动力"], "answerable": true}
+{"id": "q033", "question": "大户型不想老加水倒水，水箱选多大？", "type": "选购", "gold_items": ["buy-006"], "gold_points": ["清水箱≥300ml", "污水箱≥250ml", "小户型200ml左右即可"], "answerable": true}
+{"id": "q034", "question": "自动洗拖布的机型，选购时看什么参数？", "type": "选购", "gold_items": ["buy-009"], "gold_points": ["优先热风烘干款防发霉", "清洗转速≥150转/分钟"], "answerable": true}
+{"id": "q035", "question": "预算三千以内能买到什么配置，五千以上呢？", "type": "选购", "gold_items": ["buy-053"], "gold_points": ["3000元内基础款激光导航加旋转拖布", "5000元以上自动集尘加热风烘干款"], "answerable": true}
+{"id": "q036", "question": "我只想让它扫地、别拖地，能关掉拖地吗？", "type": "扫拖", "gold_items": ["mop-001"], "gold_points": ["APP清扫模式关闭拖地功能", "仅保留吸尘模式"], "answerable": true}
+{"id": "q037", "question": "想让它先把灰扫干净再拖，怎么设置顺序？", "type": "扫拖", "gold_items": ["mop-002"], "gold_points": ["APP自定义清扫选先扫后拖", "可自定义吸力和出水量"], "answerable": true}
+{"id": "q038", "question": "木地板怕水多，拖地出水量怎么调？", "type": "扫拖", "gold_items": ["mop-012"], "gold_points": ["APP拖地设置分低中高三档", "木地板选低档", "瓷砖水泥地选中高档"], "answerable": true}
+{"id": "q039", "question": "水箱里加清洁液要按什么比例兑？", "type": "扫拖", "gold_items": ["mop-014"], "gold_points": ["用机型专用清洁液", "按1:100与清水混合", "不可直接加浓清洁液"], "answerable": true}
+{"id": "q040", "question": "客厅有块地毯不想被拖湿，怎么设置？", "type": "扫拖", "gold_items": ["mop-029"], "gold_points": ["APP对地毯区域设禁拖区", "到该区域自动抬升拖布或跳过", "仅保留扫地"], "answerable": true}
+{"id": "q041", "question": "房子大，拖到一半水箱没水了，怎么办？", "type": "扫拖", "gold_items": ["mop-030"], "gold_points": ["选支持断点续拖的机型", "加水后回到缺水位置继续", "或分区批次拖扫"], "answerable": true}
+{"id": "q042", "question": "南方回南天地面返潮，还能用它拖地吗？", "type": "扫拖", "gold_items": ["mop-066"], "gold_points": ["调干拖模式关闭出水", "利用拖布吸水性清理潮气", "开空调除湿防返潮"], "answerable": true}
+{"id": "q043", "question": "水箱没水了它会自己停下来吗？", "type": "扫拖", "gold_items": ["mop-013"], "gold_points": ["缺水检测机型暂停拖地", "仅保留扫地功能", "部分机型推送提醒需手动加水"], "answerable": true}
+{"id": "q044", "question": "拖完地拖布会自己抬起来吗，还是拖着走？", "type": "扫拖", "gold_items": ["mop-009"], "gold_points": ["支持拖布抬升的机型会抬起", "回充跨地毯或完成后抬升", "可在APP开启"], "answerable": true}
+{"id": "q045", "question": "可水洗拖布能用多久，什么时候该换？", "type": "扫拖", "gold_items": ["mop-056"], "gold_points": ["正常3-6个月更换", "宠物或重油污1-2个月", "一次性拖布单次使用"], "answerable": true}
+{"id": "q046", "question": "最近感觉吸不干净，灰尘老是留在地上，咋回事啊？", "type": "口语化", "gold_items": ["fault-007"], "gold_points": ["尘盒滤网风道可能堵塞", "主刷缠绕杂物", "逐一清理并检查吸口"], "answerable": true}
+{"id": "q047", "question": "它老是撞家具，避障跟没有一样，咋整？", "type": "口语化", "gold_items": ["faq-052"], "gold_points": ["清理避障摄像头和传感器", "开启高级避障模式", "重新建图"], "answerable": true}
+{"id": "q048", "question": "那个装灰的盒子，几天倒一次啊？", "type": "口语化", "gold_items": ["faq-024"], "gold_points": ["普通家庭2-3天清理一次", "宠物家庭或大户型每天清理"], "answerable": true}
+{"id": "q049", "question": "拖布洗了还是臭烘烘的，有啥办法去味？", "type": "口语化", "gold_items": ["mop-016"], "gold_points": ["温水加中性洗涤剂浸泡10分钟刷洗", "晾干后再用", "定期高温消毒"], "answerable": true}
+{"id": "q050", "question": "它扫地跟喝醉了似的到处乱转，路线全乱了，怎么办？", "type": "口语化", "gold_items": ["faq-065"], "gold_points": ["清理移动障碍物", "删除旧地图重新建图", "开启规划式清扫模式"], "answerable": true}
+{"id": "q051", "question": "清扫完回不到充电座，总是停在半路，怎么办？", "type": "多来源", "gold_items": ["fault-010", "faq-003"], "gold_points": ["清理充电座周围3米内障碍物", "擦拭回充传感器", "充电座前方3米左右1米无遮挡"], "answerable": true}
+{"id": "q052", "question": "家里WiFi是5G的，机器人怎么都连不上，怎么办？", "type": "多来源", "gold_items": ["faq-004", "fault-003"], "gold_points": ["需连同一2.4G网络暂不支持5G", "重启机器人和路由器", "重新在APP添加设备"], "answerable": true}
+{"id": "q053", "question": "拖地时水箱一直漏水，地上全是水，先查哪几处？", "type": "多来源", "gold_items": ["mop-011", "fault-015", "faq-031"], "gold_points": ["水箱盖是否拧紧", "密封圈脱落老化需更换", "出水管堵塞需疏通", "加水不超过刻度线"], "answerable": true}
+{"id": "q054", "question": "整机保修一般几年，电池保修多久？", "type": "多来源", "gold_items": ["faq-087", "mop-091"], "gold_points": ["整机保修一般1-2年", "电池保修6个月", "可在APP设备信息查看"], "answerable": true}
+{"id": "q055", "question": "老是提示滤网堵了，吸力也变差，怎么处理？", "type": "多来源", "gold_items": ["faq-028", "fault-028", "maint-c2-009"], "gold_points": ["拆卸滤网软毛刷清理冲洗晾干", "滤网破损需更换", "擦拭传感器后重启"], "answerable": true}
+{"id": "q056", "question": "我这台机器人最新固件的版本号是多少？", "type": "无答案", "gold_items": [], "gold_points": ["知识库无具体型号固件版本号", "应明确说明资料不足"], "answerable": false}
+{"id": "q057", "question": "离我家最近的售后维修网点地址和电话是什么？", "type": "无答案", "gold_items": [], "gold_points": ["知识库无网点地址电话", "应明确说明资料不足"], "answerable": false}
+{"id": "q058", "question": "它能自己爬楼梯去二楼打扫吗？", "type": "无答案", "gold_items": [], "gold_points": ["知识库无爬楼梯能力说明", "应明确说明资料不足"], "answerable": false}
+{"id": "q059", "question": "能设置它每天定时给猫喂食吗？", "type": "无答案", "gold_items": [], "gold_points": ["知识库无喂食功能", "应明确说明资料不足"], "answerable": false}
+{"id": "q060", "question": "院子里下雪了，能让它出去扫雪吗？", "type": "无答案", "gold_items": [], "gold_points": ["知识库无扫雪功能", "应明确说明资料不足"], "answerable": false}

@@ -17,7 +17,7 @@
 ## ✨ 核心亮点
 
 - **Agent 工具编排**：基于 LangGraph/ReAct 模式统一调度 RAG、实时天气、用户信息和使用报告工具。
-- **可验证的 RAG 链路**：使用 ChromaDB 持久化向量数据，通过稳定文档标识实现来源级替换和幂等入库。
+- **可验证的 RAG 链路**：TXT 知识按编号条目入库（810 条），向量检索与 BM25 混合召回（RRF 融合），并有 60 题离线评测集量化效果（见「RAG 评测」）；条目级稳定标识实现幂等入库。
 - **真正的流式交互**：后端以异步 SSE 持续推送内容，前端增量解析并按动画帧合并渲染，降低长回答等待感。
 - **多会话本地记忆**：浏览器保存并检索历史会话，不同会话相互隔离，新对话不会继承旧会话内容。
 - **LLM 调用韧性**：正文输出前对瞬态网络错误进行有限重试；正文开始后发生中断则保留已有内容，避免重复回答。
@@ -87,8 +87,11 @@ data/                 本地演示数据与知识文档（PDF/TXT/CSV）
 model/                ChatTongyi（Qwen）与 Embedding 模型工厂
 prompts/              系统提示词、RAG 摘要提示词与报告提示词
 rag/                  文档加载、ChromaDB 向量库、幂等入库与检索总结
+  ├── entries.py        TXT 编号条目解析（条目级入库）
+  ├── hybrid.py         BM25 + 向量 RRF 混合检索（纯标准库）
   ├── vector_store.py   向量存储与检索
   └── rag_service.py    RAG 问答服务
+eval/                 RAG 离线评测集与复现脚本（60 题）
 static/               前端界面、SSE 解析与会话历史
   ├── index.html        对话主页面
   ├── chat_history.js   多会话本地存储与检索
@@ -241,6 +244,32 @@ SSE 中可能出现：
 - 用户取消、客户端断开和整体超时优先终止，不进入无界重试。
 - 后端日志只记录请求 ID、公开错误分类和重试信息，不记录提示词、历史消息或底层异常正文。
 
+## 📊 RAG 评测
+
+知识文档是条目型数据（5 个 TXT 共 810 条编号条目），固定 200/20 分片会把多个主题拼进一个切片、或把问答拆开。改造后 TXT 按条目入库，检索改为向量 + BM25（中文字符二元组、标题重复 3 次加权）RRF 融合，向量权重 0.85、k=60、返回 top3，参数见 `config/rag.yml`；PDF 仍走原分片路径。
+
+离线评测：自建 60 题（55 可回答 + 5 无答案，问题均为改写表述，gold 条目人工标注），向量模型 `text-embedding-v4`，Recall@k 为任一 gold 进入前 k 的比例。
+
+| 配置 | Recall@1 | Recall@3 | MRR |
+|---|---|---|---|
+| 现状分片（200/20） | 47.3% | 74.5% | 0.62 |
+| 条目分片 | 58.2% | 80.0% | 0.72 |
+| 条目分片 + 混合检索 | 69.1% | 87.3% | 0.80 |
+
+生成评测（qwen4-max，混合检索 top3，temperature=0）：答案要点覆盖率 91.1%（144/158），无答案题正确拒答 5/5，无编造具体事实；未覆盖要点多源于检索未召回，瓶颈在检索而非生成。等权 RRF 融合反而更差（Recall@3 74.5%），权重 0.8–0.9 为稳定平台；相似度阈值无法可靠拒答（无答案 top1 相似度 0.53–0.67 与可回答题重叠），拒答依赖生成阶段约束。
+
+复现（需要 `DASHSCOPE_API_KEY`，向量结果会缓存、复跑不重复调用）：
+
+```powershell
+python eval/build_entries.py
+python eval/eval_retrieval.py --dry-run   # 只校验并估算调用量
+python eval/eval_retrieval.py             # 现状分片 vs 条目分片
+python eval/eval_hybrid.py                # 混合检索对照（复用缓存向量）
+python eval/eval_generation.py            # qwen4-max 生成（答案逐题缓存）
+```
+
+口径与限制：评测集仅 60 题，百分点需谨慎解读；PDF 文档未纳入评测；离线评测按余弦相似度排序，Chroma 默认 L2 距离口径下线上排序可能略有差异；混合检索向量候选截断为 top50 后融合（RRF 尾部贡献可忽略）。
+
 ## 🧪 测试
 
 ### Python
@@ -258,7 +287,7 @@ node --test tests/chat_history.test.js tests/sse_parser.test.js tests/stream_obs
 
 当前本地基线包含：
 
-- 103 项 Python 测试。
+- 111 项 Python 测试（含条目解析、BM25 与 RRF 融合测试）。
 - 19 项 Node 测试。
 - 覆盖接口校验、工具调用、RAG 幂等入库、会话记忆、SSE 解析、模型可观测性、重试、超时、取消、客户端断开、前端结构和日志隐私。
 
@@ -314,3 +343,4 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ---
 
 本项目用于展示 Agent、RAG、流式交互、会话记忆、可观测性与 LLM 工程韧性的完整实现。
+

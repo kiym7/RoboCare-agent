@@ -8,3 +8,8 @@ logs/
 chroma_db/
 .superpowers/
 docs/
+eval/embeddings_cache.json
+eval/results.json
+eval/results.md
+eval/hybrid_results.json
+eval/generation_answers.jsonl

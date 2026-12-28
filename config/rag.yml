@@ -1,2 +1,10 @@
 chat_model_name: qwen3-max
 embedding_model_name: text-embedding-v4
+
+# Hybrid retrieval (vector + BM25, RRF fusion). Values from offline eval:
+# vector weight 0.8-0.9 was a stable plateau, 0.85 chosen as midpoint.
+hybrid_enabled: true
+hybrid_vector_weight: 0.85
+hybrid_rrf_k: 60
+hybrid_candidate_k: 50
+bm25_title_repeat: 3
